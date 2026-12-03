@@ -17,11 +17,9 @@ from PIL import Image, ImageDraw, ImageFilter, ImageOps
 from safetensors.torch import load_file
 from transformers import CLIPModel, CLIPProcessor
 
-from gpu import vram_used_by_bus
 from labels import LABELS
 
-ROOT = Path(__file__).resolve().parent
-MODELS = ROOT / "models"
+MODELS = Path(os.environ.get("MODELS_DIR", "/models"))
 SDXL_BASE = os.environ.get("SDXL_BASE", str(MODELS / "sdxl-base"))
 LIGHTNING_FILE = os.environ.get("LIGHTNING_FILE", str(MODELS / "sdxl_lightning_4step_unet.safetensors"))
 CONTROLNET = os.environ.get("CONTROLNET", str(MODELS / "controlnet-scribble-sdxl"))
@@ -54,6 +52,7 @@ def pick_device():
     """
     if "DOODLE_GPU" in os.environ:
         return int(os.environ["DOODLE_GPU"])
+    from gpu import vram_used_by_bus
     used = vram_used_by_bus()
     buses = [torch.cuda.get_device_properties(i).pci_bus_id for i in range(torch.cuda.device_count())]
     return min(range(len(buses)), key=lambda i: used[buses[i]])

@@ -5,6 +5,7 @@ cd "$(dirname "$0")"
 ROOT="$(pwd)"
 
 export HF_HOME="$ROOT/cache/hf" \
+  MODELS_DIR="$ROOT/models" \
   PIP_CACHE_DIR="$ROOT/cache/pip" \
   UV_CACHE_DIR="$ROOT/cache/uv" \
   LLAMA_CACHE="$ROOT/cache/llama" \

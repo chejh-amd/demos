@@ -41,7 +41,7 @@
     animation: pulse 2s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: .45; } }
 
-  main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(270px, 360px);
+  main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 28px; padding: 16px 36px 28px; min-height: 0; }
   .card { position: relative; display: flex; flex-direction: column; gap: 16px; min-height: 0; min-width: 0;
     padding: 20px; border-radius: 26px; background: var(--card); border: 1px solid var(--edge);
@@ -77,6 +77,9 @@
     border: 1px solid rgba(255, 255, 255, .12); font-size: 18px; font-variant-numeric: tabular-nums; }
   .timer svg { width: 18px; height: 18px; }
   .timer b { color: #ffb07a; }
+  .toast { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 3; white-space: nowrap;
+    padding: 8px 16px; border-radius: 999px; background: rgba(10, 10, 16, .85); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, .12); font-size: 18px; }
   .flow { position: absolute; left: -30px; top: 50%; transform: translate(-50%, -50%); z-index: 2;
     width: 44px; height: 44px; border-radius: 50%; background: var(--grad); display: grid; place-items: center;
     box-shadow: 0 0 0 6px rgba(7, 7, 12, .9), 0 6px 20px rgba(237, 28, 36, .5); }
@@ -105,28 +108,28 @@
     box-shadow: 0 8px 26px rgba(237, 28, 36, .35); }
   .reseed svg { width: 22px; height: 22px; }
 
-  .gpu { gap: 14px; overflow: hidden; }
-  .gpu .name { font-size: 22px; font-weight: bold; }
-  .big { font-size: 68px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-  .big span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .big small { font-size: 22px; color: var(--muted); font-weight: normal; margin-left: 8px; }
-  .caption { font-size: 16px; color: var(--muted); margin-top: 8px; }
-  .metric { display: flex; flex-direction: column; gap: 7px; }
-  .metric .row { display: flex; justify-content: space-between; font-size: 17px; color: var(--muted); }
-  .metric .row span:last-child { color: var(--text); font-variant-numeric: tabular-nums; }
-  .bar { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .07); overflow: hidden; }
-  .bar i { display: block; height: 100%; width: 0; border-radius: 5px; background: var(--grad);
-    box-shadow: 0 0 12px rgba(255, 122, 24, .5); transition: width .3s; }
-  #spark { width: 100%; height: 78px; display: block; border-radius: 10px; background: rgba(255, 255, 255, .03); }
-  .count { display: flex; align-items: baseline; gap: 8px; padding: 12px 14px; border-radius: 14px;
-    background: rgba(255, 255, 255, .04); border: 1px solid var(--edge); font-size: 17px; color: var(--muted); }
-  .count b { font-size: 30px; color: var(--text); font-variant-numeric: tabular-nums; }
-  .pipe { display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: #cfcfd8; }
-  .pipe div { display: flex; align-items: center; gap: 10px; }
-  .pipe i { width: 8px; height: 8px; border-radius: 50%; background: var(--grad); flex: none; box-shadow: 0 0 8px rgba(255, 122, 24, .6); }
-  .pipe small { color: var(--muted); }
-  .local { margin-top: auto; font-size: 15px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
-  .local svg { width: 18px; height: 18px; flex: none; }
+  @media (max-width: 720px) {
+    html, body { height: auto; }
+    body { overflow: auto; }
+    header { padding: 14px 16px 4px; }
+    .mark { width: 44px; height: 44px; border-radius: 12px; }
+    .mark svg { width: 24px; height: 24px; }
+    header h1 { font-size: 22px; letter-spacing: 1px; }
+    header p { font-size: 14px; }
+    .badge { display: none; }
+    main { grid-template-columns: 1fr; gap: 18px; padding: 10px 14px 20px; }
+    .card { padding: 14px; gap: 12px; border-radius: 20px; }
+    .stage { width: 100%; }
+    .flow { display: none; }
+    .head h2 { font-size: 20px; }
+    .head .meta { font-size: 15px; }
+    .group button { padding: 8px 10px; font-size: 15px; }
+    .styles { grid-template-columns: repeat(2, 1fr); }
+    .styles button { font-size: 15px; }
+    .reseed { font-size: 17px; }
+    .placeholder { font-size: 20px; }
+    .toast { font-size: 15px; }
+  }
 </style>
 </head>
 <body>
@@ -138,11 +141,11 @@
       </svg>
     </div>
     <div>
-      <h1>涂鸦变画作 · <span class="grad">AMD Radeon</span> 实时生成</h1>
-      <p>画一笔，显卡就重新画一整张</p>
+      <h1>涂鸦变画作 · <span class="grad">AMD Radeon</span></h1>
+      <p>画几笔，选个风格，显卡把它画成一幅画</p>
     </div>
   </div>
-  <div class="badge"><span class="dot"></span><span id="device">本机显卡</span><span class="sep">·</span>断网也能跑</div>
+  <div class="badge"><span class="dot"></span><span id="device">AMD Radeon</span></div>
 </header>
 
 <main>
@@ -182,8 +185,9 @@
           <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ed1c24"/><stop offset="1" stop-color="#ff7a18"/></linearGradient></defs>
           <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/><path d="M5 16l.6 1.4L7 18l-1.4.6L5 20l-.6-1.4L3 18l1.4-.6z"/>
         </svg>
-        <div>在左边画几笔<br>这里马上出画</div>
+        <div>画完一笔<br>这里就出画</div>
       </div>
+      <div class="toast" id="toast" hidden>人有点多，稍后再试</div>
       <div class="timer" id="timer" hidden>
         <svg viewBox="0 0 24 24" fill="#ff9a4a"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
         显卡用时 <b id="timerText"></b>
@@ -194,41 +198,6 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>换一种画法
     </button>
   </section>
-
-  <aside class="card gpu">
-    <div class="head"><div class="step">3</div><h2>显卡在干活</h2></div>
-    <div class="name" id="gpuName">AMD Radeon</div>
-    <div>
-      <div class="big" id="lastS"><span>--</span><small>秒/张</small></div>
-      <div class="caption">768×768，每画一笔都重新生成</div>
-    </div>
-    <div class="metric">
-      <div class="row"><span>GPU 占用</span><span id="util">0%</span></div>
-      <canvas id="spark" width="340" height="78"></canvas>
-    </div>
-    <div class="metric">
-      <div class="row"><span>显存</span><span id="vram">--</span></div>
-      <div class="bar"><i id="vramBar"></i></div>
-    </div>
-    <div class="metric">
-      <div class="row"><span>功耗</span><span id="power">--</span></div>
-      <div class="bar"><i id="powerBar"></i></div>
-    </div>
-    <div class="metric">
-      <div class="row"><span>温度</span><span id="temp">--</span></div>
-      <div class="bar"><i id="tempBar"></i></div>
-    </div>
-    <div class="count">今天已画 <b id="count">0</b> 张</div>
-    <div class="pipe">
-      <div><i></i>CLIP 认出你画的是什么</div>
-      <div><i></i>SDXL-Lightning 4 步出图</div>
-      <div><i></i>涂鸦 ControlNet 守住你的线条</div>
-    </div>
-    <div class="local">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#3ddc84" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
-      全部在这张显卡上本地运行，不上传云端
-    </div>
-  </aside>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -242,7 +211,7 @@ const SWATCH = {
 
 let style = "watercolor";
 let seed = randSeed(), strokes = [], current = null, brush = 12, erasing = false;
-let inflight = false, pending = false, dirty = false, epoch = 0;
+let inflight = false, pending = false, dirty = false, epoch = 0, toastTimer = 0;
 
 function randSeed() { return Math.floor(Math.random() * 2 ** 31); }
 
@@ -277,8 +246,6 @@ pad.addEventListener("pointermove", (e) => {
   if (!current) return;
   current.pts.push(point(e));
   redraw();
-  dirty = true;
-  request();
 });
 const endStroke = () => { if (current) { current = null; dirty = true; request(); } };
 pad.addEventListener("pointerup", endStroke);
@@ -293,10 +260,16 @@ async function request() {
   const sent = epoch;
   $("busy").classList.add("on");
   try {
-    const res = await fetch("/api/generate", {
+    const res = await fetch("api/generate", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sketch: pad.toDataURL("image/png"), style, seed }),
     });
+    if (res.status === 429 || res.status === 503) {
+      pending = dirty = false;
+      $("toast").hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { $("toast").hidden = true; }, 3000);
+    }
     if (res.ok && sent === epoch) {
       const data = await res.json();
       $("subjectName").textContent = ` · ${data.subject_label}`;
@@ -335,9 +308,8 @@ $("clear").onclick = () => { strokes = []; seed = randSeed(); redraw(); resetArt
 $("reseed").onclick = () => { seed = randSeed(); request(); };
 
 async function init() {
-  const opt = await (await fetch("/api/options")).json();
+  const opt = await (await fetch("api/options")).json();
   $("device").textContent = opt.device;
-  $("gpuName").textContent = opt.device;
   const row = $("styles");
   for (const s of opt.styles) {
     const b = document.createElement("button");
@@ -355,55 +327,6 @@ async function init() {
     row.appendChild(b);
   }
   redraw();
-  pollGpu();
-}
-
-function spark(history) {
-  const c = $("spark"), g = c.getContext("2d"), w = c.width, h = c.height;
-  g.clearRect(0, 0, w, h);
-  g.strokeStyle = "rgba(255, 255, 255, .05)";
-  for (const y of [h / 4, h / 2, (3 * h) / 4]) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
-  if (!history.length) return;
-  const n = 120, pts = history.slice(-n), step = w / (n - 1), x0 = w - (pts.length - 1) * step;
-  const y = (v) => h - (v / 100) * (h - 6) - 1;
-  const fill = g.createLinearGradient(0, 0, 0, h);
-  fill.addColorStop(0, "rgba(255, 122, 24, .55)");
-  fill.addColorStop(1, "rgba(237, 28, 36, 0)");
-  g.beginPath();
-  g.moveTo(x0, h);
-  pts.forEach((v, i) => g.lineTo(x0 + i * step, y(v)));
-  g.lineTo(w, h);
-  g.closePath();
-  g.fillStyle = fill;
-  g.fill();
-  const line = g.createLinearGradient(0, 0, w, 0);
-  line.addColorStop(0, "#ed1c24");
-  line.addColorStop(1, "#ff7a18");
-  g.strokeStyle = line;
-  g.lineWidth = 2;
-  g.beginPath();
-  pts.forEach((v, i) => g.lineTo(x0 + i * step, y(v)));
-  g.stroke();
-}
-
-async function pollGpu() {
-  try {
-    const s = await (await fetch("/api/gpu")).json();
-    const hist = s.util_history || [];
-    $("util").textContent = `${hist.length ? Math.max(...hist.slice(-4)) : 0}%`;
-    spark(hist);
-    if (s.vram_total_mb) {
-      $("vram").textContent = `${(s.vram_used_mb / 1024).toFixed(1)} / ${(s.vram_total_mb / 1024).toFixed(0)} GB`;
-      $("vramBar").style.width = `${100 * s.vram_used_mb / s.vram_total_mb}%`;
-      $("power").textContent = `${s.power_w} W`;
-      $("powerBar").style.width = `${Math.min(100, 100 * s.power_w / s.power_limit_w)}%`;
-      $("temp").textContent = `${s.temp_c} °C`;
-      $("tempBar").style.width = `${Math.min(100, s.temp_c)}%`;
-    }
-    if (s.last_s) $("lastS").innerHTML = `<span>${s.last_s.toFixed(2)}</span><small>秒/张</small>`;
-    $("count").textContent = s.count;
-  } catch (e) { /* server restarting */ }
-  setTimeout(pollGpu, 500);
 }
 
 init();

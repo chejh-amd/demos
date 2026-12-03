@@ -1,24 +1,31 @@
-"""Booth web server: draw on a canvas, get a styled painting from the local Radeon in under a second."""
+"""Doodle web server: draw on a canvas, get a styled painting from one Radeon GPU in about a second."""
 
 import base64
 import io
-from collections import deque
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from pydantic import BaseModel
 
 from engine import CLIP_CONFIDENT, STYLES, Engine, pick_device, scribble_map
-from gpu import GpuMonitor
 from labels import LABELS
 
 FREE = "free"
 
 ROOT = Path(__file__).parent
+
+# The Content-Security-Policy that Creative Factory's entry adds to every response.
+CF_CSP = (
+    "sandbox allow-scripts allow-forms; default-src 'self'; img-src 'self' data: blob:; "
+    "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; "
+    "frame-src 'none'; form-action 'self'"
+)
 
 state = {}
 
@@ -28,15 +35,23 @@ async def lifespan(app):
     engine = Engine(pick_device())
     print(f"engine on {engine.device_name} (pci bus {engine.pci_bus}); warming up...", flush=True)
     print("warmup seconds per style:", engine.warmup(), flush=True)
-    monitor = GpuMonitor(engine.pci_bus)
-    monitor.start()
-    state.update(engine=engine, monitor=monitor, count=0, recent=deque(maxlen=20))
+    state.update(engine=engine)
     print("ready", flush=True)
     yield
 
 
 app = FastAPI(lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
+
+if os.environ.get("DOODLE_DEV_CSP") == "1":
+    # Local self-test under Creative Factory's headers. The sandboxed page has an opaque origin, so its fetches are CORS.
+    app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+    @app.middleware("http")
+    async def cf_csp(request, call_next):
+        response = await call_next(request)
+        response.headers["Content-Security-Policy"] = CF_CSP
+        return response
 
 
 class GenerateRequest(BaseModel):
@@ -56,7 +71,7 @@ def decode_data_url(data_url):
     return image.convert("RGB")
 
 
-def jpeg_bytes(image, quality=90):
+def jpeg_bytes(image, quality=80):
     buf = io.BytesIO()
     image.save(buf, "JPEG", quality=quality)
     return buf.getvalue()
@@ -65,6 +80,11 @@ def jpeg_bytes(image, quality=90):
 @app.get("/", response_class=HTMLResponse)
 def index():
     return (ROOT / "static" / "index.html").read_text(encoding="utf-8")
+
+
+@app.get("/health")
+def health():
+    return {"ok": True}
 
 
 @app.get("/api/options")
@@ -92,23 +112,10 @@ def generate(req: GenerateRequest):
     else:
         subject = req.subject
     art, seconds = engine.generate(control, None if subject == FREE else subject, req.style, req.seed)
-    state["count"] += 1
-    state["recent"].append(seconds)
     return {
         "seconds": round(seconds, 3),
         "image": "data:image/jpeg;base64," + base64.b64encode(jpeg_bytes(art)).decode(),
         "guesses": [{"key": k, "label": LABELS[k], "prob": round(p, 3)} for k, p in guesses],
         "subject": subject,
         "subject_label": LABELS.get(subject, "自由发挥"),
-    }
-
-
-@app.get("/api/gpu")
-def gpu():
-    recent = state["recent"]
-    return {
-        **state["monitor"].snapshot(),
-        "count": state["count"],
-        "last_s": recent[-1] if recent else None,
-        "avg_s": sum(recent) / len(recent) if recent else None,
     }
