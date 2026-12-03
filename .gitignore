@@ -1,0 +1,6 @@
+.venv/
+models/
+cache/
+server.log
+__pycache__/
+*.pyc
