@@ -1,7 +1,7 @@
 """Download the pinned weights into MODELS_DIR (default /models) before the server starts.
 
 Skips when MODELS_DIR/.complete records the same commits; exits non-zero after retries fail.
-huggingface_hub reads HF_ENDPOINT, so no host is named here. Skips the unused SDXL base UNet.
+huggingface_hub reads HF_ENDPOINT, so no host is named here. Only the files the demo loads are downloaded.
 """
 
 import json
@@ -30,15 +30,18 @@ DOWNLOADS = [
     ("ByteDance/SDXL-Lightning", "c9a24f48e1c025556787b0c58dd67a091ece2e44",
      dict(filename="sdxl_lightning_4step_unet.safetensors", local_dir=MODELS)),
     ("xinsir/controlnet-scribble-sdxl-1.0", "0bed4973b80c2329f76e0abf4196c51dfbf9108c",
-     dict(local_dir=MODELS / "controlnet-scribble-sdxl")),
+     dict(local_dir=MODELS / "controlnet-scribble-sdxl",
+          allow_patterns=["config.json", "diffusion_pytorch_model.safetensors"])),
     ("madebyollin/sdxl-vae-fp16-fix", "207b116dae70ace3637169f1ddd2434b91b3a8cd",
-     dict(local_dir=MODELS / "sdxl-vae-fp16-fix")),
+     dict(local_dir=MODELS / "sdxl-vae-fp16-fix",
+          allow_patterns=["config.json", "diffusion_pytorch_model.safetensors"])),
     ("openai/clip-vit-large-patch14", "32bd64288804d66eefd0ccbe215aa642df71cc41",
-     dict(local_dir=MODELS / "clip-vit-large-patch14")),
+     dict(local_dir=MODELS / "clip-vit-large-patch14", allow_patterns=["*.json", "*.txt", "model.safetensors"])),
     ("stabilityai/stable-diffusion-xl-base-1.0", "462165984030d82259a11f4367a4eed129e94a7b",
      dict(local_dir=MODELS / "sdxl-base", allow_patterns=SDXL_BASE_FILES)),
 ]
-PINS = {repo: revision for repo, revision, _ in DOWNLOADS}
+# What .complete records: a changed commit or file list downloads again.
+PINS = {repo: [revision, kw.get("allow_patterns") or kw.get("filename")] for repo, revision, kw in DOWNLOADS}
 
 
 def fetch(repo, revision, kw):
